@@ -32,6 +32,7 @@ public abstract class AutoOpMode extends RobotOpMode {
 
     @Override
     public void init_loop() {
+        super.init_loop();
         if (gamepad1.left_trigger_pressed) {
             robot.transfer.on.schedule();
             robot.intake.on.schedule();

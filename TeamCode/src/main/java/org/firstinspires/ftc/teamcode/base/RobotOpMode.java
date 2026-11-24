@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.control.Robot;
 import org.firstinspires.ftc.teamcode.control.Passthrough;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 
 public abstract class RobotOpMode extends OpMode {
     protected Robot robot;
@@ -15,6 +16,12 @@ public abstract class RobotOpMode extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         robot = new Robot(hardwareMap, follower);
+    }
+
+    @Override
+    public void init_loop() {
+        robot.transfer.updatePollenState();
+        robot.lights.update();
     }
 
     @Override
