@@ -80,7 +80,7 @@ public class Tele extends RobotOpMode {
         boolean aiming = gamepad1.right_trigger_pressed
                 && !shotCancelled
                 && aimTimer.milliseconds() >= AIM_DELAY_MS;
-        double turn = aiming ? robot.getHeadingAimPower() : -gamepad1.right_stick_x * speedMultiplier * 0.8;
+        double turn = aiming ? robot.getHeadingAimPower() : -gamepad1.right_stick_x * speedMultiplier;
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y * speedMultiplier,
