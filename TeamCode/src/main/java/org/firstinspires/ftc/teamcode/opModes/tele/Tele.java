@@ -17,7 +17,6 @@ public class Tele extends RobotOpMode {
     private boolean reversing = false;
     private boolean fullWasTrue = false;
     private boolean descoreDeployed = false;
-
     private static final double AIM_DELAY_MS = 300;
     private final ElapsedTime aimTimer = new ElapsedTime();
     private boolean shotCancelled = false;
@@ -42,7 +41,7 @@ public class Tele extends RobotOpMode {
 
     @Override
     public void init_loop() {
-        telemetry.addLine("Press circle to reset robot to 9,9,90");
+        telemetry.addLine("Press circle to reset robot to 10,8.56,90");
         telemetry.addLine("Press triangle for red, square for blue");
         if (gamepad1.bWasPressed()) //circle
             follower.setPose(DEFAULT_POSE);
