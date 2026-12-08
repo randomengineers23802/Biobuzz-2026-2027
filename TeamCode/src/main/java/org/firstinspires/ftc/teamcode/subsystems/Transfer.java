@@ -51,9 +51,6 @@ public class Transfer {
         pollen3State = debounce(pollen3RawState, pollen3Timer);
         pollen4State = debounce(pollen4RawState, pollen4Timer);
 
-        pollen3State = pollen3State || pollen4State;
-        pollen2State = pollen2State || pollen3State;
-        pollen1State = pollen1State || pollen2State;
     }
 
     private boolean debounce(boolean rawState, ElapsedTime timer) {
@@ -64,16 +61,19 @@ public class Transfer {
         return timer.milliseconds() >= DEBOUNCE_MS;
     }
 
+
+
     public static int getPollenCount() {
-        if (pollen4State) return 4;
-        if (pollen3State) return 3;
-        if (pollen2State) return 2;
-        if (pollen1State) return 1;
-        return 0;
+        int count = 0;
+        if (pollen4State) count++;
+        if (pollen3State) count++;
+        if (pollen2State) count++;
+        if (pollen1State) count++;
+        return count;
     }
 
     public boolean isFull() {
-        return pollen4State;
+        return getPollenCount() == 4;
     }
 
     public void on() {
