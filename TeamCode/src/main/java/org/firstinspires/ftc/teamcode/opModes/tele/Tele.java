@@ -12,9 +12,6 @@ import org.firstinspires.ftc.teamcode.control.Passthrough;
 
 @TeleOp
 public class Tele extends RobotOpMode {
-    private boolean slowMode;
-    private final double SLOW_MODE_MULTIPLIER = 0.25;
-
     private static final double REVERSE_DURATION_MS = 1000;
     private final ElapsedTime reverseTimer = new ElapsedTime();
     private boolean reversing = false;
@@ -67,8 +64,6 @@ public class Tele extends RobotOpMode {
     public void loop() {
         super.loop();
 
-        double speedMultiplier = slowMode ? SLOW_MODE_MULTIPLIER : 1.0;
-
         if (gamepad1.rightTriggerWasPressed()) {
             aimTimer.reset();
             shotCancelled = false;
@@ -80,19 +75,16 @@ public class Tele extends RobotOpMode {
         boolean aiming = gamepad1.right_trigger_pressed
                 && !shotCancelled
                 && aimTimer.milliseconds() >= AIM_DELAY_MS;
-        double turn = aiming ? robot.getHeadingAimPower() : -gamepad1.right_stick_x * speedMultiplier * 0.8;
+        double turn = aiming ? robot.getHeadingAimPower() : -gamepad1.right_stick_x * 0.8;
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y * speedMultiplier,
-                -gamepad1.left_stick_x * speedMultiplier,
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
                 turn,
                 follower.pose().heading(),
                 robot.getTeleOpHeadingOffset()
         );
         follower.manual(powers);
-
-        if (gamepad1.rightBumperWasPressed())
-            slowMode = !slowMode;
 
         if (gamepad1.leftBumperWasPressed()) {
             if (descoreDeployed)
