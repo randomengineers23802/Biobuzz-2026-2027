@@ -55,7 +55,7 @@ public abstract class LaserTech extends AutoOpMode {
                                 )
                         )
                 ),
-                follow(path5()),
+                followWithActionAt(path5(), robot.descore.up, 0.5),
                 robot.shoot(),
                 follow(path6())
         );
