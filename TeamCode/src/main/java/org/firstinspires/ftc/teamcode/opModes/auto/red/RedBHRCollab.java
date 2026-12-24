@@ -6,10 +6,11 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.control.Alliance;
+import org.firstinspires.ftc.teamcode.opModes.auto.base.BHRCollabBase;
 import org.firstinspires.ftc.teamcode.opModes.auto.base.RightSide;
 
 @Autonomous
-public class RedBHRCollab extends RightSide {
+public class RedBHRCollab extends BHRCollabBase {
     private final Pose start = poseFactory.of(44, 9.688, 90);
     private final Pose path1 = poseFactory.of(44, 16, 270);
     private final Pose path2 = poseFactory.of(9.5, 12, 270);
