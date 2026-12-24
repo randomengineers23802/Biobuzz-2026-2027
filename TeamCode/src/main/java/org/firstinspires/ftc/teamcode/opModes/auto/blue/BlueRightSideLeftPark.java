@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.opModes.auto.base.RightSide;
 @Autonomous
 public class BlueRightSideLeftPark extends RightSide {
     private final Pose start = poseFactory.of(100, 134.312, 270);
-    private final Pose path1 = poseFactory.of(100, 128, 90);
+    private final Pose path1 = poseFactory.of(100, 112, 0);
     private final Pose path2 = poseFactory.of(134.5, 132, 90);
     private final Pose path2Control1 = poseFactory.of(120.8612, 112.3705, 0);
     private final Pose path3Start = poseFactory.of(134.5, 132, 90);
@@ -19,16 +19,17 @@ public class BlueRightSideLeftPark extends RightSide {
     private final Pose path3Control1 = poseFactory.of(97.5144, 96.2865, 0);
     private final Pose path3Control2 = poseFactory.of(128.8546, 56.0483, 0);
     private final Pose path4Start = poseFactory.of(94.5, 21, 270);
-    private final Pose path4 = poseFactory.of(124.5, 93, 0);
+    private final Pose path4 = poseFactory.of(125, 93, 0);
     private final Pose path4Control1 = poseFactory.of(118.6349, 33.589, 0);
     private final Pose path4Control2 = poseFactory.of(87.3586, 100.7756, 0);
-    private final Pose path5Start = poseFactory.of(124.5, 93, 0);
+    private final Pose path5Start = poseFactory.of(125, 93, 0);
     private final Pose path5 = poseFactory.of(94.5, 21, 270);
     private final Pose path5Control1 = poseFactory.of(107.116, 99.1057, 0);
     private final Pose path5Control2 = poseFactory.of(115.9136, 38.9573, 0);
     private final Pose path6 = poseFactory.of(94.5, 9, 270);
     private final Pose point7 = poseFactory.of(94.5, 16, -90);
-    private final Pose path8 = poseFactory.of(127, 21, 270);
+    private final Pose path8 = poseFactory.of(127, 21, 158.1544);
+    private final Pose path8Control1 = poseFactory.of(92.6511, 34.7703, 0);
 
     public Path path1() {
         return Paths.line(start, path1).linear(start, path1);
@@ -59,7 +60,7 @@ public class BlueRightSideLeftPark extends RightSide {
     }
 
     public Path path8() {
-        return Paths.line(point7, path8).constant(path8);
+        return Paths.curve(point7, path8Control1, path8).reverseTangent();
     }
 
     public Path pullOutPath4() {

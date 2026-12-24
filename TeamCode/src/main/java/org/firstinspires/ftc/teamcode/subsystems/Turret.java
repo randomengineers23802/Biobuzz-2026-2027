@@ -42,29 +42,33 @@ public class Turret {
 
     public static double degreesToServo(double degrees) {
         double reachable = normalizeToTurretRange(degrees);
-        double clamped = Math.max(TURRET_MIN_DEGREES, Math.min(TURRET_MAX_DEGREES, reachable));
-        double normalized = (clamped - SPAN_MIN_DEGREES) / (SPAN_MAX_DEGREES - SPAN_MIN_DEGREES);
+        double normalized = (reachable - SPAN_MIN_DEGREES) / (SPAN_MAX_DEGREES - SPAN_MIN_DEGREES);
         return Range.clip(1.0 - normalized, 0.0, 1.0);
     }
 
-    public void setTurretServoPosition(double position) {
-        axonTurret1.setPosition(position);
-        axonTurret2.setPosition(position);
+    public void setTurretServoPositionDegrees(double degrees) {
+        double pos = degreesToServo(degrees);
+        axonTurret1.setPosition(pos);
+        axonTurret2.setPosition(pos);
     }
 
     public static double wrap180(double deg) {
         return ((deg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
     }
-    
+
     public void setHoodPosition(double position) {
         hood.setPosition(position);
     }
 
-    public static double getHoodServoPositionFromDegrees(double degrees) {
-        return Range.clip(-0.0224242 * degrees + 2.08, 0.23, 0.60);
+    public void setHoodDegrees(double degrees) {
+        setHoodPosition(getHoodServoPositionFromDegrees(degrees));
+    }
+
+    private static double getHoodServoPositionFromDegrees(double degrees) {
+        return Range.clip(-0.0222222 * degrees + 2, 0.16, 0.52);
     }
 
     public void turretStart() {
-        setTurretServoPosition(degreesToServo(TURRET_START_DEGREES));
+        setTurretServoPositionDegrees(TURRET_START_DEGREES);
     }
 }

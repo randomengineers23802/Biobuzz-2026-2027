@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.opModes.auto.base.LaserTech;
 @Autonomous
 public class RedLaserTech extends LaserTech {
     private final Pose start = poseFactory.of(44, 9.688, 90);
-    private final Pose path1 = poseFactory.of(44, 16, 270);
+    private final Pose path1 = poseFactory.of(44, 32, 180);
     private final Pose path2 = poseFactory.of(9.5, 12, 270);
     private final Pose path2Control1 = poseFactory.of(23.1388, 31.6295, 180);
     private final Pose point3 = poseFactory.of(36, 16, 270);

@@ -25,7 +25,7 @@ public abstract class AutoOpMode extends RobotOpMode {
     @Override
     public void init() {
         super.init();
-        Scheduler.reset(); //maybe move to robot op mode
+        Scheduler.reset();
         robot.descore.up.schedule();
         robot.stopper.close.schedule();
     }
@@ -38,25 +38,24 @@ public abstract class AutoOpMode extends RobotOpMode {
             robot.intake.on.schedule();
         }
         else {
-            robot.transfer.off.schedule();
+            robot.transfer.realOff.schedule();
             robot.intake.off.schedule();
         }
     }
 
     @Override
-    public void start() {
-        schedule(autoRoutine());
-        robot.intake.on.schedule();
-        robot.transfer.on.schedule();
-    }
-
-    @Override
     public void loop() {
         follower.update();
-        robot.updateHybridShooter(0);
+        robot.shooter.updatePF();
+        robot.updateHybridShooterNoSOTM(10);
         robot.transfer.updatePollenState();
         robot.lights.update();
         Scheduler.execute();
+    }
+
+    @Override
+    public void start() {
+        schedule(autoRoutine());
     }
 
     protected CommandBuilder follow(Path path) {
@@ -72,19 +71,4 @@ public abstract class AutoOpMode extends RobotOpMode {
                 )
         );
     }
-
-    protected Command timeFollow(Path path, double ms) {
-        return race(
-                waitMs(ms),
-                PedroCommands.follow(follower, path)
-        );
-    }
-
-    protected Command waitUntilTimeout(boolean waitUntil, double ms) {
-        return race(
-                waitMs(ms),
-                waitUntil(() -> waitUntil)
-        );
-    }
-
 }

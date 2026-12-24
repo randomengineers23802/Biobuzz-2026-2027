@@ -29,18 +29,18 @@ public abstract class RightSide extends AutoOpMode {
     protected Command autoRoutine() {
         return sequential(
                 follow(path1()),
-                waitMs(1500),
+                waitMs(3500),
                 robot.shoot(),
                 race(
-                        follow(path2()),
+                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5),
                         waitMs( 3000),
                         waitUntil(() -> robot.transfer.isFull())
                 ),
-                follow(path3()),
+                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off), 0.5),
                 waitMs(500),
                 robot.shoot(),
                 race(
-                        followWithActionAt(path4(), robot.descore.down, 0.2),
+                        followWithActionAt(path4(), parallel(robot.intake.on, robot.transfer.on, robot.descore.down), 0.4),
                         waitMs(3000)
                 ),
                 race(
@@ -52,17 +52,18 @@ public abstract class RightSide extends AutoOpMode {
                         instant(() -> {}),
                         sequential(
                                 follow(pullOutPath4()),
-                                follow(goInPath4()),
                                 race(
+                                        follow(goInPath4()),
                                         waitMs(1500),
                                         waitUntil(() -> robot.transfer.isFull())
                                 )
                         )
                 ),
-                follow(path5()),
+                followWithActionAt(path5(), parallel(robot.intake.off, robot.transfer.off), 0.4),
+                waitMs(500),
                 robot.shoot(),
                 race(
-                        follow(path6()),
+                        followWithActionAt(path6(), parallel(robot.intake.on, robot.transfer.on), 0.1),
                         waitMs(2000)
                 ),
                 race(
@@ -81,7 +82,7 @@ public abstract class RightSide extends AutoOpMode {
                                 )
                         )
                 ),
-                follow(path7()),
+                followWithActionAt(path7(), parallel(robot.intake.off, robot.transfer.off), 0.4),
                 waitMs(500),
                 robot.shoot(),
                 followWithActionAt(path8(), robot.descore.up, 0.2)

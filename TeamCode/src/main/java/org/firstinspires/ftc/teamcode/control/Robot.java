@@ -33,15 +33,14 @@ public class Robot {
     private double teleOpHeadingOffset;
     private static Pose leftHive;
     private static Pose rightHive;
+    private static Pose localize;
     private Alliance alliance;
     private double flywheelSpeed;
     private static final double SCORE_HEIGHT = 43.83; //54in - 10.17in
-    private static final double PASSTHROUGH_POINT_RADIUS = 0; // distance between target point and entry plane
     private static final double TURRET_OFFSET = 2.904; //inches behind drivetrain center
     private static final double SCORE_ANGLE = Math.toRadians(-33);
     private static final double HOOD_MIN_ANGLE = Math.toRadians(90 - 28); // ball exit angle of 62 degrees, more forward shot, hood raised highest for shot 6ft away
     private static final double HOOD_MAX_ANGLE = Math.toRadians(90 - 7); // ball exit angle of 83 degrees, almost vertical shot from close, hood lowered for shot 1ft away
-    private static final double DRIVETRAIN_BACK_AIM_OFFSET = Math.PI;
 
     private double lastCommandedDeg = Turret.TURRET_START_DEGREES;
 
@@ -67,7 +66,9 @@ public class Robot {
 
     public void update() {
         //updateTurretAndShooter();
-        updateHybridShooter(0);
+        //updateHybridShooter(0);
+        shooter.updatePF();
+        updateHybridShooterNoSOTM(0);
         transfer.updatePollenState();
         lights.update();
     }
@@ -80,7 +81,7 @@ public class Robot {
 
         Vector2D robotToHiveVector = robotToHiveVector(turretFieldPose, target);
         double g = 32.174 * 12;
-        double x = robotToHiveVector.magnitude() - PASSTHROUGH_POINT_RADIUS;
+        double x = robotToHiveVector.magnitude();
         double y = SCORE_HEIGHT;
         double a = SCORE_ANGLE;
         if (x < 1) return; // too close to hive
@@ -124,9 +125,9 @@ public class Robot {
             bestTargetDeg += 360;
         lastCommandedDeg = bestTargetDeg;
 
-        shooter.setVelocity(Shooter.getFlywheelTicksFromVelocity(flywheelSpeed));
-        turret.setTurretServoPosition(Turret.degreesToServo(bestTargetDeg));
-        turret.setHoodPosition(Turret.getHoodServoPositionFromDegrees(Math.toDegrees(hoodAngle)));
+        shooter.setFlywheelVelocity(flywheelSpeed);
+        turret.setTurretServoPositionDegrees(bestTargetDeg);
+        turret.setHoodDegrees(Math.toDegrees(hoodAngle));
     }
 
     public void updateHybridShooter(double shooterTicksOffset) {
@@ -137,7 +138,7 @@ public class Robot {
 
         Vector2D robotToHiveVector = robotToHiveVector(turretFieldPose, target);
         double g = 32.174 * 12;
-        double x = robotToHiveVector.magnitude() - PASSTHROUGH_POINT_RADIUS;
+        double x = robotToHiveVector.magnitude();
         double y = SCORE_HEIGHT;
         double a = SCORE_ANGLE;
         if (x < 1) {
@@ -179,23 +180,57 @@ public class Robot {
         // Field-relative angle to the hive with the velocity lead applied
         double fieldTargetRad = robotToHiveVector.theta() - turretVelCompOffset;
 
-        // Where the turret WANTS to point (robot-relative, in the turret's rotation direction)
         double turretTargetRad = fieldTargetRad - currentPose.heading();
         double desiredDeg = Math.toDegrees(turretTargetRad);
 
-        // Where the turret CAN point (wrapped and limited to its usable range)
         double reachableDeg = Turret.normalizeToTurretRange(desiredDeg);
         lastCommandedDeg = reachableDeg;
 
-        // Drivetrain: snap so the BACK of the robot points straight at the hive.
-        // Uses the raw angle to the hive (no velocity lead), the turret handles the lead.
-        // (Tele only applies this power while the aim button is held.)
-        targetHeadingRad = robotToHiveVector.theta() + DRIVETRAIN_BACK_AIM_OFFSET;
+        targetHeadingRad = robotToHiveVector.theta() + Math.PI;
         headingAimPower = computeHeadingAimPower(targetHeadingRad - currentPose.heading());
 
-        shooter.setVelocity(Shooter.getFlywheelTicksFromVelocity(flywheelSpeed) + shooterTicksOffset);
-        turret.setTurretServoPosition(Turret.degreesToServo(reachableDeg));
-        turret.setHoodPosition(Turret.getHoodServoPositionFromDegrees(Math.toDegrees(hoodAngle)));
+        shooter.setFlywheelVelocity(flywheelSpeed, shooterTicksOffset);
+        turret.setTurretServoPositionDegrees(reachableDeg);
+        turret.setHoodDegrees(Math.toDegrees(hoodAngle));
+        readableHoodAngle = Math.toDegrees(hoodAngle);
+    }
+
+    public void updateHybridShooterNoSOTM(double shooterTicksOffset) {
+        Pose currentPose = follower.pose();
+        Pose target = getHiveTargetPose(currentPose);
+        Pose offset = turretPoseOffset(currentPose);
+        turretFieldPose = new Pose(currentPose.x() + offset.x(), currentPose.y() + offset.y());
+
+        Vector2D robotToHiveVector = robotToHiveVector(turretFieldPose, target);
+        double g = 32.174 * 12; //inches/second^2
+        double x = robotToHiveVector.magnitude(); //distance to hive
+        double y = SCORE_HEIGHT; //height between hive and shooter
+        double a = SCORE_ANGLE; //pollen shot entry angle
+        if (x < 1) {
+            headingAimPower = 0;
+            return; // too close to hive
+        }
+
+        // Hood angle and flywheel speed
+        double hoodAngle = Range.clip(Math.atan(2 * y / x - Math.tan(a)), HOOD_MIN_ANGLE, HOOD_MAX_ANGLE);
+        double denom = 2 * Math.pow(Math.cos(hoodAngle), 2) * (x * Math.tan(hoodAngle) - y);
+        if (denom <= 0) {
+            headingAimPower = 0;
+            return;
+        }
+        flywheelSpeed = Math.sqrt(g * x * x / denom);
+
+        double fieldTargetRad = robotToHiveVector.theta(); //angle to the goal
+        double turretTarget = Math.toDegrees(fieldTargetRad - currentPose.heading());
+        double reachableDeg = Turret.normalizeToTurretRange(turretTarget);
+        lastCommandedDeg = reachableDeg;
+
+        targetHeadingRad = robotToHiveVector.theta() + Math.PI;
+        headingAimPower = computeHeadingAimPower(targetHeadingRad - currentPose.heading());
+
+        shooter.setFlywheelVelocity(flywheelSpeed, shooterTicksOffset); //disable when tuning
+        turret.setTurretServoPositionDegrees(reachableDeg);
+        turret.setHoodDegrees(Math.toDegrees(hoodAngle));
         readableHoodAngle = Math.toDegrees(hoodAngle);
     }
 
@@ -235,7 +270,7 @@ public class Robot {
         return sequential(
                 transfer.onShoot,
                 stopper.open,
-                waitMs(700),
+                waitMs(500),
                 stopper.close,
                 transfer.off
         )
@@ -251,11 +286,13 @@ public class Robot {
                 teleOpHeadingOffset = Math.toRadians(180);
                 leftHive = new Pose(84, 59);
                 rightHive = new Pose(84, 85);
+                localize = new Pose(134, 135.44, Math.toRadians(270));
                 break;
             case RED:
                 teleOpHeadingOffset = Math.toRadians(0);
                 leftHive = new Pose(60, 85);
                 rightHive = new Pose(60, 59);
+                localize = new Pose(10, 8.56, Math.toRadians(90));
                 break;
         }
         Passthrough.alliance = alliance;
@@ -267,6 +304,9 @@ public class Robot {
 
     public double getTeleOpHeadingOffset() {
         return teleOpHeadingOffset;
+    }
+    public Pose getLocalizePose() {
+        return localize;
     }
 
     private static Pose turretPoseOffset(Pose centerPose) {

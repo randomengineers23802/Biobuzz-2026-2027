@@ -37,8 +37,8 @@ public class Tuner extends RobotOpMode {
     private double hoodServoPos = 0.5;
     private double descoreServoPos = 0.0;
     private double servoTargetPos = 0;
-    public static double p = 0;
-    public static double f = 20;
+    public static double p = 50;
+    public static double f = 19.3;
     private double lastP = Double.NaN;
     private double lastF = Double.NaN;
     private DcMotorEx shooter;
@@ -95,6 +95,7 @@ public class Tuner extends RobotOpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+        //robot.updateHybridShooterNoSOTM(0);
 
         double speedMultiplier = slowMode ? SLOW_MODE_MULTIPLIER : 1.0;
 
@@ -152,31 +153,28 @@ public class Tuner extends RobotOpMode {
 //        }
 
         if (gamepad1.b) {
-            robot.turret.axonTurret1.setPosition(Turret.degreesToServo(0));
-            robot.turret.axonTurret2.setPosition(Turret.degreesToServo(0));
+            robot.turret.setTurretServoPositionDegrees(0);
             telemetry.addData("turret angle degrees", 0);
             telemetry.addData("turret servo position", Turret.degreesToServo(0));
         }
         if (gamepad1.x) {
-            robot.turret.axonTurret1.setPosition(Turret.degreesToServo(360));
-            robot.turret.axonTurret2.setPosition(Turret.degreesToServo(360));
+            robot.turret.setTurretServoPositionDegrees(360);
             telemetry.addData("turret angle degrees", 360);
             telemetry.addData("turret servo position", Turret.degreesToServo(360));
         }
         if (gamepad1.a) {
-            robot.turret.axonTurret1.setPosition(Turret.degreesToServo(180));
-            robot.turret.axonTurret2.setPosition(Turret.degreesToServo(180));
+            robot.turret.setTurretServoPositionDegrees(180);
             telemetry.addData("turret angle degrees", 180);
             telemetry.addData("turret servo position", Turret.degreesToServo(180));
         }
 
         if (gamepad1.dpadLeftWasPressed()) {
             hoodServoPos -= 0.01;
-            robot.turret.hood.setPosition(hoodServoPos);
+            robot.turret.setHoodPosition(hoodServoPos);
         }
         if (gamepad1.dpadRightWasPressed()) {
             hoodServoPos += 0.01;
-            robot.turret.hood.setPosition(hoodServoPos);
+            robot.turret.setHoodPosition(hoodServoPos);
         }
 //        if (gamepad1.dpadLeftWasPressed()) {
 //            descoreServoPos -= 0.01;

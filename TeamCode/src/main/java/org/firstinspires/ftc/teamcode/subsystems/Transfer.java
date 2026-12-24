@@ -50,7 +50,6 @@ public class Transfer {
         pollen2State = debounce(pollen2RawState, pollen2Timer);
         pollen3State = debounce(pollen3RawState, pollen3Timer);
         pollen4State = debounce(pollen4RawState, pollen4Timer);
-
     }
 
     private boolean debounce(boolean rawState, ElapsedTime timer) {
@@ -90,5 +89,6 @@ public class Transfer {
 
     public Command on = instant(this::on).requiring(this);
     public Command off = instant(this::off).requiring(this);
+    public Command realOff = instant(() -> motor.setPower(0)).requiring(this);
     public Command onShoot = instant(this::onShoot).requiring(this);
 }

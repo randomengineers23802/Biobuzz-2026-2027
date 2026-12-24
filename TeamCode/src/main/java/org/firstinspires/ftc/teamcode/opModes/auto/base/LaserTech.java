@@ -28,15 +28,15 @@ public abstract class LaserTech extends AutoOpMode {
                 waitMs(2500),
                 robot.shoot(),
                 race(
-                        follow(path2()),
+                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5),
                         waitMs( 3000),
                         waitUntil(() -> robot.transfer.isFull())
                 ),
-                follow(path3()),
+                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off), 0.5),
                 waitMs(10000), //time for laser to score
                 robot.shoot(),
                 race(
-                        followWithActionAt(path4(), robot.descore.down, 0.2),
+                        followWithActionAt(path4(), parallel(robot.intake.on, robot.transfer.on, robot.descore.down), 0.4),
                         waitMs(3000)
                 ),
                 race(
@@ -55,7 +55,7 @@ public abstract class LaserTech extends AutoOpMode {
                                 )
                         )
                 ),
-                followWithActionAt(path5(), robot.descore.up, 0.5),
+                followWithActionAt(path5(), parallel(robot.intake.off, robot.transfer.off, robot.descore.up), 0.4),
                 robot.shoot(),
                 follow(path6())
         );

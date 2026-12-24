@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opModes.tele;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -19,7 +20,11 @@ public class Tele extends RobotOpMode {
     private boolean descoreDeployed = false;
     private static final double AIM_DELAY_MS = 300;
     private final ElapsedTime aimTimer = new ElapsedTime();
-    private boolean shotCancelled = false;
+    private Pose holdPose;
+    private Command shootCommand;
+
+    private static final double JOYSTICK_OVERRIDE_THRESHOLD = 0.2;
+    private boolean holdCancelled = false;
 
     private static final Pose DEFAULT_POSE = new Pose(10, 8.56, Math.toRadians(90));
 
@@ -65,25 +70,36 @@ public class Tele extends RobotOpMode {
 
         if (gamepad1.rightTriggerWasPressed()) {
             aimTimer.reset();
-            shotCancelled = false;
         }
 
-        if (gamepad1.aWasPressed() && gamepad1.right_trigger_pressed)
-            shotCancelled = true;
-
         boolean aiming = gamepad1.right_trigger_pressed
-                && !shotCancelled
                 && aimTimer.milliseconds() >= AIM_DELAY_MS;
-        double turn = aiming ? robot.getHeadingAimPower() : -gamepad1.right_stick_x * 0.8;
+        double turn = aiming ? robot.getHeadingAimPower() : scaleJoystickInput(-gamepad1.right_stick_x) * 0.8;
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
+                scaleJoystickInput(-gamepad1.left_stick_y),
+                scaleJoystickInput(-gamepad1.left_stick_x),
                 turn,
                 follower.pose().heading(),
                 robot.getTeleOpHeadingOffset()
         );
-        follower.manual(powers);
+
+        boolean joystickInput =
+                Math.abs(gamepad1.left_stick_x) > JOYSTICK_OVERRIDE_THRESHOLD
+                        || Math.abs(gamepad1.left_stick_y) > JOYSTICK_OVERRIDE_THRESHOLD
+                        || Math.abs(gamepad1.right_stick_x) > JOYSTICK_OVERRIDE_THRESHOLD;
+
+        boolean shooting = shootCommand != null && shootCommand.isScheduled();
+
+        if (!shooting)
+            holdCancelled = false;
+        else if (joystickInput)
+            holdCancelled = true;
+
+        if (shooting && !holdCancelled)
+            follower.hold(holdPose);
+        else
+            follower.manual(powers);
 
         if (gamepad1.leftBumperWasPressed()) {
             if (descoreDeployed)
@@ -121,7 +137,20 @@ public class Tele extends RobotOpMode {
             robot.intake.off.schedule();
         }
 
-        if (gamepad1.rightTriggerWasReleased() && !shotCancelled)
-            robot.shoot().schedule();
+        if (gamepad1.rightTriggerWasReleased()) {
+            shootCommand = robot.shoot();
+            shootCommand.schedule();
+            holdPose = follower.pose();
+            holdCancelled = false;
+        }
+
+        if (gamepad1.dpadUpWasPressed() && follower.velocity().toVector2D().magnitude() < 6) {
+            follower.setPose(robot.getLocalizePose());
+            gamepad1.rumble(500);
+        }
+    }
+
+    private double scaleJoystickInput(double input) {
+        return 0.7 * input * input * input + 0.3 * input;
     }
 }

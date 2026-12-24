@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.opModes.auto.base.RightSide;
 @Autonomous
 public class BlueRightSideRightPark extends RightSide {
     private final Pose start = poseFactory.of(100, 134.312, 270);
-    private final Pose path1 = poseFactory.of(100, 128, 90);
+    private final Pose path1 = poseFactory.of(100, 112, 0);
     private final Pose path2 = poseFactory.of(134.5, 132, 90);
     private final Pose path2Control1 = poseFactory.of(120.8612, 112.3705, 0);
     private final Pose path3Start = poseFactory.of(134.5, 132, 90);
@@ -19,10 +19,10 @@ public class BlueRightSideRightPark extends RightSide {
     private final Pose path3Control1 = poseFactory.of(97.5144, 96.2865, 0);
     private final Pose path3Control2 = poseFactory.of(128.8546, 56.0483, 0);
     private final Pose path4Start = poseFactory.of(94.5, 21, 270);
-    private final Pose path4 = poseFactory.of(124.5, 93, 0);
+    private final Pose path4 = poseFactory.of(125, 93, 0);
     private final Pose path4Control1 = poseFactory.of(118.6349, 33.589, 0);
     private final Pose path4Control2 = poseFactory.of(87.3586, 100.7756, 0);
-    private final Pose path5Start = poseFactory.of(124.5, 93, 0);
+    private final Pose path5Start = poseFactory.of(125, 93, 0);
     private final Pose path5 = poseFactory.of(94.5, 21, 270);
     private final Pose path5Control1 = poseFactory.of(107.116, 99.1057, 0);
     private final Pose path5Control2 = poseFactory.of(115.9136, 38.9573, 0);
