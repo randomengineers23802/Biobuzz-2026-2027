@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.subsystems.Descore;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Lights;
+import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Stopper;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
@@ -30,6 +31,7 @@ public class Robot {
     public Turret turret;
     public Descore descore;
     public Lights lights;
+    public Limelight limelight;
     private double teleOpHeadingOffset;
     private static Pose leftHive;
     private static Pose rightHive;
@@ -52,7 +54,7 @@ public class Robot {
     public double readableHoodAngle;
     public Pose turretFieldPose;
 
-    public Robot(HardwareMap hardwareMap, Follower follower) {
+    public Robot(HardwareMap hardwareMap, Follower follower, boolean limelightActivated) {
         this.follower = follower;
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -62,6 +64,7 @@ public class Robot {
         turret = new Turret(hardwareMap);
         descore = new Descore(hardwareMap);
         lights = new Lights(hardwareMap);
+        limelight = new Limelight(hardwareMap, limelightActivated);
     }
 
     public void update() {
@@ -287,12 +290,14 @@ public class Robot {
                 leftHive = new Pose(84, 59);
                 rightHive = new Pose(84, 85);
                 localize = new Pose(134, 135.44, Math.toRadians(270));
+                limelight.device.pipelineSwitch(Limelight.BLUE_PIPELINE);
                 break;
             case RED:
                 teleOpHeadingOffset = Math.toRadians(0);
                 leftHive = new Pose(60, 85);
                 rightHive = new Pose(60, 59);
                 localize = new Pose(10, 8.56, Math.toRadians(90));
+                limelight.device.pipelineSwitch(Limelight.RED_PIPELINE);
                 break;
         }
         Passthrough.alliance = alliance;

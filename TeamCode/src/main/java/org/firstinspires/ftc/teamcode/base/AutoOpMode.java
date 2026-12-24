@@ -1,22 +1,20 @@
 package org.firstinspires.ftc.teamcode.base;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.pedro.PedroCommands;
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.utils.Timer;
-import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.teamcode.control.Robot;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public abstract class AutoOpMode extends RobotOpMode {
     protected abstract Command autoRoutine();
@@ -24,7 +22,8 @@ public abstract class AutoOpMode extends RobotOpMode {
 
     @Override
     public void init() {
-        super.init();
+        follower = Constants.create(hardwareMap);
+        robot = new Robot(hardwareMap, follower, true);
         Scheduler.reset();
         robot.descore.up.schedule();
         robot.stopper.close.schedule();
@@ -70,5 +69,10 @@ public abstract class AutoOpMode extends RobotOpMode {
                         action
                 )
         );
+    }
+
+    protected Path toPose(Pose pose) {
+        Pose current = follower.pose();
+        return Paths.line(current, pose).constant(current);
     }
 }
