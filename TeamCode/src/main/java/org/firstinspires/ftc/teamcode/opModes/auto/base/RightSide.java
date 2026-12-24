@@ -34,10 +34,9 @@ public abstract class RightSide extends AutoOpMode {
                 follow(path1()),
                 waitMs(3500),
                 robot.shoot(),
-                race(
-                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5),
+                deadline(
                         waitMs( 3000),
-                        waitUntil(() -> robot.transfer.isFull())
+                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5)
                 ),
                 conditional(
                         () -> robot.limelight.isTipped(),
