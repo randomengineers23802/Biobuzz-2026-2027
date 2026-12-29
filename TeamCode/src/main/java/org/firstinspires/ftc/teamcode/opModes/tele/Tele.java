@@ -23,6 +23,9 @@ public class Tele extends RobotOpMode {
     private Pose holdPose;
     private Command shootCommand;
 
+    private static final double INTAKE_LINGER_MS = 200;
+    private final ElapsedTime intakeLingerTimer = new ElapsedTime();
+
     private static final double JOYSTICK_OVERRIDE_THRESHOLD = 0.2;
     private boolean holdCancelled = false;
 
@@ -62,6 +65,7 @@ public class Tele extends RobotOpMode {
         robot.turret.turretStart();
         robot.descore.up.schedule();
         robot.stopper.close.schedule();
+        intakeLingerTimer.reset();
     }
 
     @Override
@@ -120,7 +124,14 @@ public class Tele extends RobotOpMode {
         if (reversing && reverseTimer.milliseconds() >= REVERSE_DURATION_MS)
             reversing = false;
 
-        if (gamepad1.b) {
+        if (gamepad1.leftTriggerWasReleased())
+            intakeLingerTimer.reset();
+
+        boolean intakeTrigger = gamepad1.left_trigger_pressed || intakeLingerTimer.milliseconds() < INTAKE_LINGER_MS;
+
+        if (shooting)
+            robot.intake.off.schedule();
+        else if (gamepad1.b) {
             robot.transfer.on.schedule();
             robot.intake.setPower(-1.0);
         }
@@ -128,7 +139,7 @@ public class Tele extends RobotOpMode {
             robot.transfer.on.schedule();
             robot.intake.reverse.schedule();
         }
-        else if (gamepad1.left_trigger_pressed || descoreDeployed) {
+        else if (intakeTrigger || descoreDeployed) {
             robot.transfer.on.schedule();
             robot.intake.on.schedule();
         }
