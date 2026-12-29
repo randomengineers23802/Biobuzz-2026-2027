@@ -68,14 +68,6 @@ public class BlueRightSideRightPark extends RightSide {
         return Paths.curve(path7, path8Control1, path8).reverseTangent();
     }
 
-    public Path pullOutPath6() {
-        return Paths.line(path4, poseFactory.of(114.5, 93, 0)).reverseTangent();
-    }
-
-    public Path goInPath6() {
-        return Paths.line(poseFactory.of(114.5, 93, 0), path4).tangent();
-    }
-
     public Path pullOutPath4() {
         return Paths.line(path4, path3).reverseTangent();
     }
@@ -83,6 +75,15 @@ public class BlueRightSideRightPark extends RightSide {
     public Path goInPath4() {
         return Paths.line(path3, path4).tangent();
     }
+
+    public Path pullOutPath6() {
+        return Paths.line(path6, poseFactory.of(114.5, 93, 0)).reverseTangent();
+    }
+
+    public Path goInPath6() {
+        return Paths.line(poseFactory.of(114.5, 93, 0), path6).tangent();
+    }
+
     public Path extraShot() {
         return Paths.curve(extraShotStart, extraShotControl1, extraShotControl2, extraShot).linear(extraShotStart, extraShot);
     }

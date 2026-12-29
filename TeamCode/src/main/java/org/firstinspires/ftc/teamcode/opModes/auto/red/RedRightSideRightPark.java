@@ -18,17 +18,17 @@ public class RedRightSideRightPark extends RightSide {
     private final Pose path3 = poseFactory.of(49.5, 123, 90);
     private final Pose path3Control1 = poseFactory.of(46.4856, 47.7135, 180);
     private final Pose path3Control2 = poseFactory.of(15.1454, 87.9517, 180);
-    private final Pose path4Start = poseFactory.of(49.5, 123, 90);
-    private final Pose path4 = poseFactory.of(19, 51, 180);
-    private final Pose path4Control1 = poseFactory.of(25.3651, 110.411, 180);
-    private final Pose path4Control2 = poseFactory.of(56.6414, 43.2244, 180);
-    private final Pose path5Start = poseFactory.of(19, 51, 180);
-    private final Pose path5 = poseFactory.of(49.5, 123, 90);
-    private final Pose path5Control1 = poseFactory.of(36.884, 44.8943, 180);
-    private final Pose path5Control2 = poseFactory.of(28.0864, 105.0427, 180);
-    private final Pose path6 = poseFactory.of(49.5, 133.5, 90);
-    private final Pose point7 = poseFactory.of(49.5, 128, 90);
-    private final Pose path8 = poseFactory.of(18, 94, 90);
+    private final Pose path4 = poseFactory.of(49.5, 133.5, 90);
+    private final Pose path5 = poseFactory.of(49.5, 128, 90);
+    private final Pose path6Start = poseFactory.of(49.5, 128, 90);
+    private final Pose path6 = poseFactory.of(19.5, 51, 180);
+    private final Pose path6Control1 = poseFactory.of(25.3651, 110.411, 180);
+    private final Pose path6Control2 = poseFactory.of(56.6414, 43.2244, 180);
+    private final Pose path7Start = poseFactory.of(19.5, 51, 180);
+    private final Pose path7 = poseFactory.of(49.5, 123, 90);
+    private final Pose path7Control1 = poseFactory.of(36.884, 44.8943, 180);
+    private final Pose path7Control2 = poseFactory.of(28.0864, 105.0427, 180);
+    private final Pose path8 = poseFactory.of(18, 94, 353.4084);
     private final Pose path8Control1 = poseFactory.of(42.4828, 91.1709, 180);
     private final Pose extraShotStart = poseFactory.of(49.5, 123, 90);
     private final Pose extraShot = poseFactory.of(44, 32, 180);
@@ -49,39 +49,39 @@ public class RedRightSideRightPark extends RightSide {
     }
 
     public Path path4() {
-        return Paths.curve(path4Start, path4Control1, path4Control2, path4).linear(path4Start, path4, 0.5);
+        return Paths.line(path3, path4).constant(path4);
     }
 
     public Path path5() {
-        return Paths.curve(path5Start, path5Control1, path5Control2, path5).linear(path5Start, path5);
+        return Paths.line(path4, path5).reverseTangent();
     }
 
     public Path path6() {
-        return Paths.line(path5, path6).constant(path6);
+        return Paths.curve(path6Start, path6Control1, path6Control2, path6).linear(path6Start, path6);
     }
 
     public Path path7() {
-        return Paths.line(path6, point7).reverseTangent();
+        return Paths.curve(path7Start, path7Control1, path7Control2, path7).linear(path7Start, path7);
     }
 
     public Path path8() {
-        return Paths.curve(point7, path8Control1, path8).reverseTangent();
+        return Paths.curve(path7, path8Control1, path8).reverseTangent();
     }
 
     public Path pullOutPath4() {
-        return Paths.line(path4, poseFactory.of(29.5, 51, 180)).reverseTangent();
+        return Paths.line(path4, path3).reverseTangent();
     }
 
     public Path goInPath4() {
-        return Paths.line(poseFactory.of(29.5, 51, 180), path4).tangent();
+        return Paths.line(path3, path4).tangent();
     }
 
     public Path pullOutPath6() {
-        return Paths.line(path6, path5).reverseTangent();
+        return Paths.line(path6, poseFactory.of(29.5, 51, 180)).reverseTangent();
     }
 
     public Path goInPath6() {
-        return Paths.line(path5, path6).tangent();
+        return Paths.line(poseFactory.of(29.5, 51, 180), path6).tangent();
     }
     public Path extraShot() {
         return Paths.curve(extraShotStart, extraShotControl1, extraShotControl2, extraShot).linear(extraShotStart, extraShot);

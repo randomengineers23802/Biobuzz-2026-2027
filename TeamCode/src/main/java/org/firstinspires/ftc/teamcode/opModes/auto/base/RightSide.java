@@ -32,7 +32,7 @@ public abstract class RightSide extends AutoOpMode {
     protected Command autoRoutine() {
         return sequential(
                 follow(path1()),
-                waitMs(3500),
+                waitMs(2000),
                 robot.shoot(),
                 deadline(
                         waitMs( 3000),
@@ -48,11 +48,11 @@ public abstract class RightSide extends AutoOpMode {
                                 follow(path2())
                         )
                 ),
-                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off), 0.5),
+                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off, robot.descore.down), 0.5),
                 waitMs(500),
                 robot.shoot(),
                 race(
-                        followWithActionAt(path4(), parallel(robot.intake.on, robot.transfer.on, robot.descore.down), 0.1),
+                        followWithActionAt(path4(), parallel(robot.intake.on, robot.transfer.on), 0.1),
                         waitMs(3000)
                 ),
                 race(
@@ -95,6 +95,7 @@ public abstract class RightSide extends AutoOpMode {
                         )
                 ),
                 followWithActionAt(path7(), parallel(robot.intake.off, robot.transfer.off, robot.descore.up), 0.3),
+                waitMs(300),
                 conditional(
                         () -> robot.limelight.isTipped(),
                         sequential(

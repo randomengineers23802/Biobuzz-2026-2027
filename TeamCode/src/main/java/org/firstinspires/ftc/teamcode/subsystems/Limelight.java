@@ -8,7 +8,6 @@ public class Limelight {
     public final Limelight3A device;
     public static final int BLUE_PIPELINE = 0;
     public static final int RED_PIPELINE = 1;
-    private static final int MIN_TAGS_VISIBLE = 2;
 
     public Limelight(HardwareMap hardwareMap, boolean activated) {
         device = hardwareMap.get(Limelight3A.class, "limelight");
@@ -22,9 +21,6 @@ public class Limelight {
 
     public boolean isTipped() {
         LLResult result = device.getLatestResult();
-        if (result == null || !result.isValid()) {
-            return true;
-        }
-        return result.getFiducialResults().size() < MIN_TAGS_VISIBLE;
+        return result.getFiducialResults().isEmpty();
     }
 }
