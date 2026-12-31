@@ -7,6 +7,8 @@ import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.*;
+
+import com.pedropathing.api.Paths;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.paths.Path;
 
@@ -20,13 +22,14 @@ public abstract class RightSide extends AutoOpMode {
     protected abstract Path path5();
     protected abstract Path path6();
     protected abstract Path path7();
-    protected abstract Path path8();
+    protected abstract Path normalPark();
     protected abstract Path pullOutPath4();
     protected abstract Path goInPath4();
     protected abstract Path pullOutPath6();
     protected abstract Path goInPath6();
     protected abstract Path extraShot();
     protected abstract Path extraShotPark();
+    public abstract Path extraShotReverse();
 
     @Override
     protected Command autoRoutine() {
@@ -34,26 +37,26 @@ public abstract class RightSide extends AutoOpMode {
                 follow(path1()),
                 waitMs(2000),
                 robot.shoot(),
-                deadline(
-                        waitMs( 3500),
-                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5)
+                race(
+                        followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5),
+                        waitMs( 3000),
+                        waitUntil(() -> robot.transfer.isFull())
                 ),
+                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off, robot.descore.down), 0.8),
+                waitMs(500),
                 conditional(
                         () -> robot.limelight.isTipped(),
-                        instant(() -> {}),
                         sequential(
-                                lazy(() -> follow(toPose(path1().endPose()))),
-                                waitMs(500),
+                                lazy(() -> follow(toPose(extraShot().endPose()))),
+                                robot.descore.up,
+                                follow(extraShotReverse()),
                                 robot.shoot(),
-                                race(
-                                        follow(path2()),
-                                        waitMs(2000)
-                                )
-                        )
+                                follow(extraShot()),
+                                robot.descore.down,
+                                lazy(() -> follow(toPose(path3().endPose())))
+                        ),
+                        robot.shoot()
                 ),
-                followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off, robot.descore.down), 0.5),
-                waitMs(500),
-                robot.shoot(),
                 race(
                         followWithActionAt(path4(), parallel(robot.intake.on, robot.transfer.on), 0.1),
                         waitMs(3000)
@@ -97,8 +100,8 @@ public abstract class RightSide extends AutoOpMode {
                                 )
                         )
                 ),
-                followWithActionAt(path7(), parallel(robot.intake.off, robot.transfer.off, robot.descore.up), 0.3),
-                waitMs(300),
+                followWithActionAt(path7(), parallel(robot.intake.off, robot.transfer.off, robot.descore.up), 0.5),
+                waitMs(1000),
                 conditional(
                         () -> robot.limelight.isTipped(),
                         sequential(
@@ -108,9 +111,8 @@ public abstract class RightSide extends AutoOpMode {
                                 follow(extraShotPark())
                         ),
                         sequential(
-                                waitMs(500),
                                 robot.shoot(),
-                                follow(path8())
+                                follow(normalPark())
                         )
                 )
         );

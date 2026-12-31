@@ -15,28 +15,25 @@ public class BlueRightSideLeftPark extends RightSide {
     private final Pose path2 = poseFactory.of(134.5, 131.5, 90);
     private final Pose path2Control1 = poseFactory.of(120.8612, 112.3705, 0);
     private final Pose path3Start = poseFactory.of(134.5, 131.5, 90);
-    private final Pose path3 = poseFactory.of(94.5, 21, 270);
+    private final Pose path3 = poseFactory.of(93.5, 21, 270);
     private final Pose path3Control1 = poseFactory.of(97.5144, 96.2865, 0);
-    private final Pose path3Control2 = poseFactory.of(128.8546, 56.0483, 0);
-    private final Pose path4 = poseFactory.of(93.5, 11.5, 270);
+    private final Pose path3Control2 = poseFactory.of(116.9304, 53.4363, 0);
+    private final Pose path4 = poseFactory.of(93.5, 12.5, 270);
     private final Pose path5 = poseFactory.of(93.5, 16, -90);
     private final Pose path6Start = poseFactory.of(93.5, 16, 270);
     private final Pose path6 = poseFactory.of(124.5, 93, 0);
     private final Pose path6Control1 = poseFactory.of(118.6349, 33.589, 0);
     private final Pose path6Control2 = poseFactory.of(87.3586, 100.7756, 0);
-    private final Pose path7Start = poseFactory.of(124.5, 93, 0);
-    private final Pose path7 = poseFactory.of(94.5, 21, 270);
-    private final Pose path7Control1 = poseFactory.of(107.116, 99.1057, 0);
-    private final Pose path7Control2 = poseFactory.of(115.9136, 38.9573, 0);
-    private final Pose path8 = poseFactory.of(127, 21, 158.1544);
-    private final Pose path8Control1 = poseFactory.of(92.6511, 34.7703, 0);
-    private final Pose extraShotStart = poseFactory.of(94.5, 21, 270);
-    private final Pose extraShot = poseFactory.of(100, 112, 0);
-    private final Pose extraShotControl1 = poseFactory.of(126.1143, 63.9457, 0);
-    private final Pose extraShotControl2 = poseFactory.of(111.8993, 108.74, 0);
-    private final Pose extraShotPark = poseFactory.of(127, 21, -166.131);
-    private final Pose extraShotParkControl1 = poseFactory.of(124.9096, 104.6362, 0);
-    private final Pose extraShotParkControl2 = poseFactory.of(93.5065, 12.7304, 0);
+    private final Pose path7 = poseFactory.of(100, 112, 0);
+    private final Pose path7Control1 = poseFactory.of(104.1634, 90.3614, 0);
+    private final Pose extraShotStart = poseFactory.of(100, 112, 0);
+    private final Pose extraShot = poseFactory.of(81, 21, 270);
+    private final Pose extraShotControl1 = poseFactory.of(78.647, 116.7604, 0);
+    private final Pose extraShotControl2 = poseFactory.of(77.0349, 109.2306, 0);
+    private final Pose extraShotPark = poseFactory.of(128, 21, 270);
+    private final Pose normalPark = poseFactory.of(127, 21, -166.131);
+    private final Pose normalParkControl1 = poseFactory.of(124.9096, 104.6362, 0);
+    private final Pose normalParkControl2 = poseFactory.of(93.5065, 12.7304, 0);
 
     public Path path1() {
         return Paths.line(start, path1).linear(start, path1);
@@ -63,11 +60,27 @@ public class BlueRightSideLeftPark extends RightSide {
     }
 
     public Path path7() {
-        return Paths.curve(path7Start, path7Control1, path7Control2, path7).linear(path7Start, path7);
+        return Paths.curve(path6, path7Control1, path7).constant(path7);
     }
 
-    public Path path8() {
-        return Paths.curve(path7, path8Control1, path8).reverseTangent();
+    public Path extraShot() {
+        return Paths.curve(extraShotStart, extraShotControl1, extraShotControl2, extraShot).linear(extraShotStart, extraShot, 0.2);
+    }
+
+    public Path extraShotPark() {
+        return Paths.line(extraShot, extraShotPark).constant(extraShotPark);
+    }
+    public Path extraShotReverse() {
+        return Paths.curve(
+                extraShot().endPose(),
+                extraShotControl2,
+                extraShotControl1,
+                extraShotStart
+        ).constant(path2);
+    }
+
+    public Path normalPark() {
+        return Paths.curve(path7, normalParkControl1, normalParkControl2, normalPark).reverseTangent();
     }
 
     public Path pullOutPath6() {
@@ -84,12 +97,6 @@ public class BlueRightSideLeftPark extends RightSide {
 
     public Path goInPath4() {
         return Paths.line(path3, path4).tangent();
-    }
-    public Path extraShot() {
-        return Paths.curve(extraShotStart, extraShotControl1, extraShotControl2, extraShot).linear(extraShotStart, extraShot);
-    }
-    public Path extraShotPark() {
-        return Paths.curve(extraShot, extraShotParkControl1, extraShotParkControl2, extraShotPark).reverseTangent();
     }
 
     @Override
