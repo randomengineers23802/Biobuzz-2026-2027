@@ -12,8 +12,8 @@ public class Turret {
     public Servo hood;
     private static final double SPAN_MIN_DEGREES = -11.6665;
     private static final double SPAN_MAX_DEGREES = 371.6665;
-    public static final double TURRET_MIN_DEGREES = 90;
-    public static final double TURRET_MAX_DEGREES = 270;
+    public static final double TURRET_MIN_DEGREES = 60;
+    public static final double TURRET_MAX_DEGREES = 300;
     public static final double TURRET_START_DEGREES = 180;
 
     public Turret(HardwareMap hardwareMap) {

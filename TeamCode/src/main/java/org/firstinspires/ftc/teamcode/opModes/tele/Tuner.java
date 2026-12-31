@@ -17,6 +17,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.base.RobotOpMode;
 import org.firstinspires.ftc.teamcode.control.Alliance;
 import org.firstinspires.ftc.teamcode.control.Passthrough;
+import org.firstinspires.ftc.teamcode.control.Robot;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
@@ -47,7 +49,8 @@ public class Tuner extends RobotOpMode {
 
     @Override
     public void init() {
-        super.init();
+        follower = Constants.create(hardwareMap);
+        robot = new Robot(hardwareMap, follower, true);
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         shooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,
@@ -96,6 +99,7 @@ public class Tuner extends RobotOpMode {
         follower.update();
         Scheduler.execute();
         //robot.updateHybridShooterNoSOTM(0);
+        robot.transfer.updatePollenState();
 
         double speedMultiplier = slowMode ? SLOW_MODE_MULTIPLIER : 1.0;
 
@@ -203,12 +207,13 @@ public class Tuner extends RobotOpMode {
         }
 
         telemetry.addData("calculated pollen velocity", robot.getFlywheelSpeed());
-        //telemetry.addData("pollen count", Transfer.getPollenCount());
+        telemetry.addData("pollen count", Transfer.getPollenCount());
         telemetry.addData("targetShooterVelo", shooterVelo);
         telemetry.addData("actual velo", shooter.getVelocity());
         telemetry.addData("hoodServo Position", hoodServoPos);
         telemetry.addData("p", p);
         telemetry.addData("f", f);
+        //telemetry.addData("tipped", robot.limelight.isTipped());
         //telemetry.addData("turret servo positions", Turret.degreesToServo(servoTargetPos));
         //telemetry.addData("pose", follower.pose());
         //telemetry.addData("turret field pose", robot.turretFieldPose);

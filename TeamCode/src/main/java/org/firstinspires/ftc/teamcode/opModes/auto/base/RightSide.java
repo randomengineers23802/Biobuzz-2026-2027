@@ -35,7 +35,7 @@ public abstract class RightSide extends AutoOpMode {
                 waitMs(2000),
                 robot.shoot(),
                 deadline(
-                        waitMs( 3000),
+                        waitMs( 3500),
                         followWithActionAt(path2(), parallel(robot.intake.on, robot.transfer.on), 0.5)
                 ),
                 conditional(
@@ -45,7 +45,10 @@ public abstract class RightSide extends AutoOpMode {
                                 lazy(() -> follow(toPose(path1().endPose()))),
                                 waitMs(500),
                                 robot.shoot(),
-                                follow(path2())
+                                race(
+                                        follow(path2()),
+                                        waitMs(2000)
+                                )
                         )
                 ),
                 followWithActionAt(path3(), parallel(robot.intake.off, robot.transfer.off, robot.descore.down), 0.5),

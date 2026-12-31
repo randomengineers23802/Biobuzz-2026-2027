@@ -12,15 +12,15 @@ import org.firstinspires.ftc.teamcode.opModes.auto.base.RightSide;
 public class BlueRightSideRightPark extends RightSide {
     private final Pose start = poseFactory.of(100, 134.312, 270);
     private final Pose path1 = poseFactory.of(100, 112, 0);
-    private final Pose path2 = poseFactory.of(134.5, 132, 90);
+    private final Pose path2 = poseFactory.of(134.5, 131.5, 90);
     private final Pose path2Control1 = poseFactory.of(120.8612, 112.3705, 0);
-    private final Pose path3Start = poseFactory.of(134.5, 132, 90);
+    private final Pose path3Start = poseFactory.of(134.5, 131.5, 90);
     private final Pose path3 = poseFactory.of(94.5, 21, 270);
     private final Pose path3Control1 = poseFactory.of(97.5144, 96.2865, 0);
     private final Pose path3Control2 = poseFactory.of(128.8546, 56.0483, 0);
-    private final Pose path4 = poseFactory.of(94.5, 10.5, 270);
-    private final Pose path5 = poseFactory.of(94.5, 16, -90);
-    private final Pose path6Start = poseFactory.of(94.5, 16, 270);
+    private final Pose path4 = poseFactory.of(93.5, 11.5, 270);
+    private final Pose path5 = poseFactory.of(93.5, 16, -90);
+    private final Pose path6Start = poseFactory.of(93.5, 16, 270);
     private final Pose path6 = poseFactory.of(124.5, 93, 0);
     private final Pose path6Control1 = poseFactory.of(118.6349, 33.589, 0);
     private final Pose path6Control2 = poseFactory.of(87.3586, 100.7756, 0);
@@ -34,7 +34,7 @@ public class BlueRightSideRightPark extends RightSide {
     private final Pose extraShot = poseFactory.of(100, 112, 0);
     private final Pose extraShotControl1 = poseFactory.of(126.1143, 63.9457, 0);
     private final Pose extraShotControl2 = poseFactory.of(111.8993, 108.74, 0);
-    private final Pose extraShotPark = poseFactory.of(129, 46, 113.7204);
+    private final Pose extraShotPark = poseFactory.of(127, 46, 113.7204);
 
     public Path path1() {
         return Paths.line(start, path1).linear(start, path1);

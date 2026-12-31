@@ -27,6 +27,7 @@ public abstract class AutoOpMode extends RobotOpMode {
         Scheduler.reset();
         robot.descore.up.schedule();
         robot.stopper.close.schedule();
+        robot.turret.turretStart();
     }
 
     @Override
